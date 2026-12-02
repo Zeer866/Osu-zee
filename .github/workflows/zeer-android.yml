@@ -1,0 +1,53 @@
+name: Zeer osu! Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+      - "zeer/**"
+    paths:
+      - "osu.Android/**"
+      - "osu.Android.props"
+      - "osu.Game/Screens/Menu/OsuLogo.cs"
+      - ".github/workflows/zeer-android.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    name: Build Android ARM64 APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Install Android workload
+        run: dotnet workload install android --skip-manifest-update
+
+      - name: Publish Zeer osu! APK
+        run: >
+          dotnet publish osu.Android/osu.Android.csproj
+          --configuration Release
+          --framework net10.0-android
+          --runtime android-arm64
+          --self-contained true
+          -p:AndroidPackageFormat=apk
+          -p:ApplicationId=com.zeer.osu
+          -p:ApplicationTitle="Zeer osu!"
+          --output ./artifacts
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zeer-osu-Android-arm64
+          path: artifacts/*.apk
+          if-no-files-found: error
+          retention-days: 14
