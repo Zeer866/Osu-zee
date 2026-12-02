@@ -9,6 +9,7 @@ on:
     paths:
       - "osu.Android/**"
       - "osu.Android.props"
+      - "osu.Game/Screens/Menu/OsuLogo.cs"
       - ".github/workflows/zeer-android.yml"
 
 permissions:
